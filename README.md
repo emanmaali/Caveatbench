@@ -1,4 +1,4 @@
-# ringattack
+# Ringattack
 
 **Coordinated seller rings against LLM shopping-agent rankers.** Code for the
 attack, defenses and evaluation in our paper, set up so you can run it on
