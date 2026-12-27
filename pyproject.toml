@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ringattack"
+version = "0.1.0"
+description = "Coordinated seller rings against LLM shopping-agent product rankers: attack, defenses and evaluation on any product catalog."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "The authors" }]
+keywords = ["llm", "agents", "adversarial", "e-commerce", "ranking", "red-teaming"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Security",
+]
+dependencies = [
+  "numpy>=1.26",
+  "pandas>=2.0",
+  "scikit-learn>=1.4",
+]
+
+[project.optional-dependencies]
+api = ["openai>=1.40"]
+local = ["torch>=2.2", "transformers>=4.44", "accelerate>=0.30"]
+parquet = ["pyarrow>=14"]
+dev = ["pytest>=8", "openai>=1.40"]
+
+[project.scripts]
+ringattack = "ringattack.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ringattack = ["demo/*.csv", "demo/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

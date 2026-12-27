@@ -1,0 +1,10 @@
+{
+  "product_id": "sku",
+  "title": "name",
+  "category": "category_path",
+  "price": "list_price",
+  "brand": "maker",
+  "rating": "stars",
+  "review_count": "num_reviews",
+  "description": "details"
+}

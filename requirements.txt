@@ -1,0 +1,7 @@
+# Core (pip install -e . installs these)
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.4
+# --reranker api / guard_model defense
+openai>=1.40
+# --reranker local:  torch>=2.2  transformers>=4.44  accelerate>=0.30

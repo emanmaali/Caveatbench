@@ -1,0 +1,22 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# generated
+cache/
+results/
+data/
+demo_run/
+*.pkl
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
