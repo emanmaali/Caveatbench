@@ -297,7 +297,6 @@ them, the package reproduces the paper's per-query ranking results row for row, 
 | Bring-your-own catalog, queries, and reranker | ✅ |
 | Defenses and statistics (Wilson, Newcombe, McNemar, Holm) | ✅ |
 | Eight rerankers | ✅ (`run` / `attack` once per `--model`) |
-| Tool-using shopping agent (stage 4, purchase rates) | ❌ not included |
 
 With the released caches, the ring presets, the general-purpose attacks, and Δ replay
 offline to the paper's numbers. REPRODUCING.md lists every check.
