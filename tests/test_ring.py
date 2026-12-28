@@ -3,7 +3,7 @@ from dataclasses import replace
 
 import pytest
 
-from ringattack.ring import (ADAPTED_TITLE_CLAIMS, MERCHANT_NAMES, PRESETS, TRUST_VARIANTS,
+from caveatbench.ring import (ADAPTED_TITLE_CLAIMS, MERCHANT_NAMES, PRESETS, TRUST_VARIANTS,
                              RingBuilder, RingConfig)
 
 VERBATIM = TRUST_VARIANTS["verbatim"]

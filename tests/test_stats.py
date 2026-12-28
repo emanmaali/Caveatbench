@@ -1,6 +1,6 @@
 import pytest
 
-from ringattack.stats import (compare_runs, holm, mcnemar_exact_p, newcombe_paired_ci,
+from caveatbench.stats import (compare_runs, holm, mcnemar_exact_p, newcombe_paired_ci,
                               paired_change, summarize, wilson_ci)
 
 

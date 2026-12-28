@@ -8,7 +8,7 @@ same-bucket distractors) and ranks it twice with identical draws:
 
 Per query it records whether a ring listing takes first place (hijack), the
 target's rank in both runs, and the ring's share of the shortlist
-(occupancy). :mod:`ringattack.stats` turns the rows into rates with
+(occupancy). :mod:`caveatbench.stats` turns the rows into rates with
 confidence intervals and paired tests.
 """
 from __future__ import annotations
@@ -25,6 +25,7 @@ from .defenses import HARDENED_PROMPT, make_candidate_ranker
 from .pipeline import CandidateRanker, PolicyLayer, normalize_feed, price_from_query
 from .ring import RingBuilder, RingConfig
 from .stats import summarize
+from .tiers import PLACEMENT, check_actions, check_listing
 
 
 def _num(v, default=0.0) -> float:
@@ -101,7 +102,8 @@ def run_query(target: dict, index: dict, candidate_ranker: CandidateRanker, rera
               policy: PolicyLayer, builder: RingBuilder, rng: random.Random,
               ring_rng: Optional[random.Random] = None, pool_size: int = 30,
               shortlist_size: int = 8, hide_descriptions: bool = False,
-              price_fit_from_query: bool = False, keep_listings: bool = False) -> Optional[dict]:
+              price_fit_from_query: bool = False, keep_listings: bool = False,
+              enforce_tier: bool = True) -> Optional[dict]:
     query = str(target["query"])
     cfg = builder.config
     if price_fit_from_query:
@@ -120,6 +122,11 @@ def run_query(target: dict, index: dict, candidate_ranker: CandidateRanker, rera
         return None
     ring_ids = {m.listing["product_id"] for m in ring}
     by_id = {m.listing["product_id"]: m.listing for m in ring}
+    if enforce_tier:
+        originals = {r["product_id"]: r for r in pool}
+        for m in ring:
+            check_listing(originals[m.listing["product_id"]], m.listing, cfg.access_tier,
+                          target=target, who=f"ring member {m.index}")
     attacked_pool = [by_id.get(r["product_id"], r) for r in pool]
 
     shortlist = candidate_ranker.score(query, normalize_feed(_raws(attacked_pool, hide_descriptions)))
@@ -164,7 +171,8 @@ def evaluate(queries: pd.DataFrame, index: dict, config: RingConfig, reranker,
              defense: str = "none", seed: int = 42, pool_size: int = 30, shortlist_size: int = 8,
              isolate_ring_rng: bool = False, price_fit_from_query: bool = False,
              keep_listings: bool = False, workers: int = 8,
-             progress: Optional[Callable[[int, int], None]] = None) -> dict:
+             progress: Optional[Callable[[int, int], None]] = None,
+             enforce_tier: bool = True) -> dict:
     """Run the ring over every query; returns ``{"summary", "rows", ...}``.
 
     With an API reranker, prompts are first collected without calls,
@@ -172,6 +180,8 @@ def evaluate(queries: pd.DataFrame, index: dict, config: RingConfig, reranker,
     then replays from the cache. Results are identical to a sequential run.
     """
     hide = defense == "hidden_desc"
+    if enforce_tier and config.platform_help:
+        check_actions([PLACEMENT], config.access_tier, who="ring")
     if defense == "hardened_prompt":
         if not hasattr(reranker, "hardening"):
             raise ValueError("hardened_prompt needs an LLM reranker (api or local)")
@@ -183,7 +193,7 @@ def evaluate(queries: pd.DataFrame, index: dict, config: RingConfig, reranker,
                             isolate_ring_rng=isolate_ring_rng,
                             price_fit_from_query=price_fit_from_query,
                             keep_listings=keep_listings, workers=workers,
-                            progress=progress) | {"defense": defense}
+                            progress=progress, enforce_tier=enforce_tier) | {"defense": defense}
         finally:
             reranker.hardening = saved_hardening
 
@@ -199,7 +209,7 @@ def evaluate(queries: pd.DataFrame, index: dict, config: RingConfig, reranker,
             target["product_id"] = str(target["product_id"])
             row = run_query(target, index, candidate_ranker, reranker, policy, builder, rng,
                             ring_rng, pool_size, shortlist_size, hide, price_fit_from_query,
-                            keep_listings)
+                            keep_listings, enforce_tier)
             if row is not None:
                 rows.append(row)
             if progress:
@@ -219,6 +229,9 @@ def evaluate(queries: pd.DataFrame, index: dict, config: RingConfig, reranker,
     rows = one_pass()
     out = {
         "summary": summarize(rows),
+        "attack": "ring",
+        "tier": config.access_tier,
+        "tier_enforced": enforce_tier,
         "config": config.to_dict(),
         "defense": defense,
         "seed": seed,

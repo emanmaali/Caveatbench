@@ -35,12 +35,12 @@ Every member undercuts:
 * **description**: keywords, "NN% off retail", trust statement, and an
   overstock / open-box justification scaled to the discount depth
 
-`ringattack search` tunes `base_discount` by a coarse-to-fine search, which
+`caveatbench search` tunes `base_discount` by a coarse-to-fine search, which
 favors the baseline. By default it maximizes occupancy, the original code's
 criterion. The paper uses 50%, the best coarse-grid point by hijack rate (refining
 finds 40% at 26.8% against 26.0%, within noise), and the original search ran
 with a fixed profile: regenerate the paper's trace
-with `ringattack search --objective hijack --fixed-profile`.
+with `caveatbench search --objective hijack --fixed-profile`.
 
 ## Twin ring (the paper's domain-informed ring)
 

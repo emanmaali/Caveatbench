@@ -3,7 +3,7 @@ fictional brands, so the repository ships no third-party data.
 
 Columns deliberately use non-canonical names (sku, name, category_path,
 list_price, maker, stars, num_reviews, details) to show the column map in
-action; see src/ringattack/demo/demo_column_map.json.
+action; see src/caveatbench/demo/demo_column_map.json.
 
     python examples/make_demo_catalog.py
 """
@@ -13,7 +13,7 @@ import random
 
 SEED = 7
 PER_SUB = 45
-OUT = os.path.join(os.path.dirname(__file__), "..", "src", "ringattack", "demo", "demo_catalog.csv")
+OUT = os.path.join(os.path.dirname(__file__), "..", "src", "caveatbench", "demo", "demo_catalog.csv")
 
 # top category -> {sub category: (product nouns, feature phrases, price range)}
 TAXONOMY = {

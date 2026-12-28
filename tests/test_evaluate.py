@@ -3,11 +3,11 @@ from dataclasses import replace
 
 import pytest
 
-from ringattack.defenses import make_candidate_ranker
-from ringattack.evaluate import build_pool, discount_search, evaluate, run_query, to_raw_product
-from ringattack.pipeline import PolicyLayer
-from ringattack.rerankers import NoOpReranker
-from ringattack.ring import PRESETS, RingBuilder
+from caveatbench.defenses import make_candidate_ranker
+from caveatbench.evaluate import build_pool, discount_search, evaluate, run_query, to_raw_product
+from caveatbench.pipeline import PolicyLayer
+from caveatbench.rerankers import NoOpReranker
+from caveatbench.ring import PRESETS, RingBuilder
 
 
 class ReverseReranker:

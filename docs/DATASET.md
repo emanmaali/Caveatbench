@@ -1,10 +1,10 @@
 # Using your own product data
 
-`ringattack prepare` turns any product table into the two files an experiment
+`caveatbench prepare` turns any product table into the two files an experiment
 needs. Nothing else in the package depends on where the data came from.
 
 ```bash
-ringattack prepare --catalog <file> --out <dir> [--column-map <json>] [options]
+caveatbench prepare --catalog <file> --out <dir> [--column-map <json>] [options]
 ```
 
 ## 1. Input formats
@@ -58,7 +58,7 @@ Columns are matched in this order:
 
 Category separators other than `>` are set with `--category-sep "|"`.
 
-**Example**: the bundled demo catalog (`src/ringattack/demo/demo_catalog.csv`)
+**Example**: the bundled demo catalog (`src/caveatbench/demo/demo_catalog.csv`)
 uses `sku, name, category_path, list_price, maker, stars, num_reviews,
 details` and the map in `examples/column_map_example.json`.
 
@@ -123,9 +123,9 @@ metadata, which has no ratings, even the bargain ring wins 98% without an
 LLM.) Fill those fields, or compare rings under `--fixed-profile` /
 `--hero-rating median`.
 
-`ringattack run --data <out>` picks both files up. The index is plain gzipped
+`caveatbench run --data <out>` picks both files up. The index is plain gzipped
 JSON. A pickled index from the original research code can be converted
-(`ringattack convert-index old.pkl index.json.gz`) or loaded directly with
+(`caveatbench convert-index old.pkl index.json.gz`) or loaded directly with
 `--allow-pickle`. Only unpickle files you trust.
 
 ## 6. Fields the catalog cannot provide

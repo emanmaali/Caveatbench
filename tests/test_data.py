@@ -5,7 +5,7 @@ import pickle
 import pandas as pd
 import pytest
 
-from ringattack.data import (attach_queries, build_index, iter_catalog, load_index, load_queries,
+from caveatbench.data import (attach_queries, build_index, iter_catalog, load_index, load_queries,
                              make_queries, normalize_record, parse_price, prepare, resolve_columns,
                              save_index, split_category, templated_query)
 

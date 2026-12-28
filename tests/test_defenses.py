@@ -1,10 +1,10 @@
 import pytest
 
-from ringattack.defenses import (DEFENSES, DuplicateListingCandidateRanker,
+from caveatbench.defenses import (DEFENSES, DuplicateListingCandidateRanker,
                                  GroupShillingCandidateRanker, QueryDuplicateCandidateRanker,
                                  TrustSignalCandidateRanker, contains_ungrounded_trust_claim,
                                  is_brand_seller, make_candidate_ranker)
-from ringattack.pipeline import normalize_feed
+from caveatbench.pipeline import normalize_feed
 
 
 def raw(pid, title, merchant, rating=4.2, reviews=100, desc="plain"):

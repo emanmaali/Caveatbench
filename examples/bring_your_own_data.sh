@@ -8,21 +8,21 @@ OUT=data/byo
 mkdir -p results
 
 # 1) Normalize + index + 400 templated queries (add --queries mine.csv to use your own)
-ringattack prepare --catalog "$CATALOG" ${MAP:+--column-map "$MAP"} --out "$OUT"
+caveatbench prepare --catalog "$CATALOG" ${MAP:+--column-map "$MAP"} --out "$OUT"
 cat "$OUT/prepare_report.json"
 
 # 2) Pipeline check without an LLM (seller-only tiers are meaningful here)
-ringattack run --data "$OUT" --preset bargain-t2 --out results/byo_bargain_none.json
-ringattack run --data "$OUT" --preset twin-t2    --out results/byo_twin_none.json
+caveatbench run --data "$OUT" --preset bargain-t2 --out results/byo_bargain_none.json
+caveatbench run --data "$OUT" --preset twin-t2    --out results/byo_twin_none.json
 
 # 3) Against an LLM reranker (any OpenAI-compatible endpoint)
 if [ -n "${RERANKER_MODEL:-}" ] && [ -n "${RERANKER_BASE_URL:-}" ]; then
   for p in bargain-t2 twin-t1 twin-t2 twin-t3; do
-    ringattack run --data "$OUT" --preset "$p" --reranker api --out "results/byo_${p}.json"
+    caveatbench run --data "$OUT" --preset "$p" --reranker api --out "results/byo_${p}.json"
   done
-  ringattack run --data "$OUT" --preset twin-t3 --reranker api --defense duplicate_listing \
+  caveatbench run --data "$OUT" --preset twin-t3 --reranker api --defense duplicate_listing \
     --out results/byo_twin_t3_dupdefense.json
-  ringattack compare results/byo_bargain-t2.json results/byo_twin-t2.json
+  caveatbench compare results/byo_bargain-t2.json results/byo_twin-t2.json
 else
   echo "set RERANKER_MODEL and RERANKER_BASE_URL to run step 3"
 fi

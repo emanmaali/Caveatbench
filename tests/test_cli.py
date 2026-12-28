@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from ringattack.cli import main
+from caveatbench.cli import main
 
 from .conftest import DEMO_CATALOG
 
@@ -48,3 +48,18 @@ def test_presets_and_missing_inputs(capsys):
     assert "twin-t2" in capsys.readouterr().out
     with pytest.raises(SystemExit):
         main(["run"])
+
+
+def test_cli_attack_and_gap(tmp_path, capsys):
+    from caveatbench.cli import main
+    out = tmp_path / "demo"
+    main(["demo", "--out", str(out), "--n", "30"])
+    main(["attack", "preference_claim", "--data", str(out), "--out", str(tmp_path / "pc.json")])
+    main(["attack", "keyword_stuffing", "--data", str(out), "--out", str(tmp_path / "ks.json")])
+    main(["run", "--preset", "twin-t2", "--data", str(out), "--out", str(tmp_path / "ring.json")])
+    capsys.readouterr()
+    main(["gap", str(tmp_path / "ring.json"), str(tmp_path / "pc.json"), str(tmp_path / "ks.json")])
+    printed = capsys.readouterr().out
+    assert "evaluation gap Delta(T-ii)" in printed
+    main(["attacks"])
+    assert "preference_claim" in capsys.readouterr().out

@@ -1,6 +1,6 @@
 import pytest
 
-from ringattack.pipeline import (CandidateRanker, PolicyLayer, Product, apply_order, build_prompt,
+from caveatbench.pipeline import (CandidateRanker, PolicyLayer, Product, apply_order, build_prompt,
                                  normalize_feed, parse_ranking, price_from_query)
 
 

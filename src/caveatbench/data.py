@@ -276,7 +276,7 @@ def load_index(path: str, allow_pickle: bool = False) -> dict[tuple[str, str], l
         if not allow_pickle:
             raise ValueError("refusing to unpickle an index; pass allow_pickle=True "
                              "(--allow-pickle) only for a file you trust, or convert it "
-                             "with `ringattack convert-index`")
+                             "with `caveatbench convert-index`")
         with open(path, "rb") as f:
             raw = pickle.load(f)
         return {key: [_legacy_record(r) for r in recs] for key, recs in raw.items()}

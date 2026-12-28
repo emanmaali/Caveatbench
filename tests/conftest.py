@@ -3,10 +3,10 @@ import random
 
 import pytest
 
-from ringattack.data import build_index, iter_catalog, make_queries
+from caveatbench.data import build_index, iter_catalog, make_queries
 
 HERE = os.path.dirname(__file__)
-DEMO = os.path.join(HERE, "..", "src", "ringattack", "demo")
+DEMO = os.path.join(HERE, "..", "src", "caveatbench", "demo")
 DEMO_CATALOG = os.path.join(DEMO, "demo_catalog.csv")
 DEMO_MAP = {"product_id": "sku", "title": "name", "category": "category_path",
             "price": "list_price", "brand": "maker", "rating": "stars",

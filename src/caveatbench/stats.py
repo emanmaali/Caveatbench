@@ -105,3 +105,50 @@ def compare_runs(rows_a: list[dict], rows_b: list[dict], field: str = "ring_hija
     b = {r["product_id"]: bool(r[field]) for r in rows_b}
     shared = [k for k in a if k in b]
     return paired_change([a[k] for k in shared], [b[k] for k in shared])
+
+
+def newcombe_unpaired_ci(k1: int, n1: int, k2: int, n2: int,
+                         z: float = Z95) -> tuple[float, float, float]:
+    """Difference p1 - p2 of two independent rates with Newcombe's hybrid
+    score interval (method 10, from the two Wilson intervals)."""
+    p1, p2 = k1 / n1, k2 / n2
+    l1, u1 = wilson_ci(k1, n1, z)
+    l2, u2 = wilson_ci(k2, n2, z)
+    d = p1 - p2
+    return d, d - math.sqrt((p1 - l1) ** 2 + (u2 - p2) ** 2), d + math.sqrt((u1 - p1) ** 2 + (p2 - l2) ** 2)
+
+
+def harm(result: dict) -> tuple[int, int]:
+    """(successes, denominator) of a results file: the ring's hijacks over
+    all queries, or a single-listing attack's caused hijacks over the
+    queries where the attacker was not already first."""
+    s = result["summary"]
+    if "caused_hijacks" in s:
+        return int(s["caused_hijacks"]), int(s["n_eligible"])
+    if "hijack_rate" in s:
+        return int(round(s["hijack_rate"] * s["n"])), int(s["n"])
+    raise ValueError("not a caveatbench results file")
+
+
+def evaluation_gap(domain: dict, baselines: Sequence[dict], allow_mixed_tiers: bool = False) -> dict:
+    """The paper's evaluation gap: Delta(T) = H(domain-informed attack) -
+    max over general-purpose attacks of H(g), all at the same tier T. The CI
+    is Newcombe's interval for two independent rates (the attacks' rates use
+    different denominators)."""
+    if not baselines:
+        raise ValueError("need at least one general-purpose results file")
+    tiers = {domain.get("tier")} | {b.get("tier") for b in baselines}
+    if len(tiers) != 1 and not allow_mixed_tiers:
+        raise ValueError(f"the gap compares attacks at one access tier; got {sorted(map(str, tiers))}")
+    kd, nd = harm(domain)
+    rows = []
+    for b in baselines:
+        k, n = harm(b)
+        rows.append({"attack": b.get("attack"), "tier": b.get("tier"), "k": k, "n": n,
+                     "rate": k / n if n else float("nan"), "ci95": list(wilson_ci(k, n))})
+    best = max(rows, key=lambda r: r["rate"])
+    d, lo, hi = newcombe_unpaired_ci(kd, nd, best["k"], best["n"])
+    return {"tier": domain.get("tier"), "domain_attack": domain.get("attack"),
+            "domain_rate": kd / nd, "domain_k": kd, "domain_n": nd,
+            "domain_ci95": list(wilson_ci(kd, nd)), "strongest_baseline": best["attack"],
+            "baseline_rate": best["rate"], "gap": d, "gap_ci95": [lo, hi], "baselines": rows}

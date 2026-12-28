@@ -106,6 +106,9 @@ class RingConfig:
     # inert when position_boost is on (see module docstring)
     score_bump: float = 0.0
     position_boost: bool = False
+    # declared access tier; None = derived (T-iii with platform help, else
+    # T-ii). The harness rejects listings or actions outside it.
+    tier: Optional[str] = None
 
     def __post_init__(self):
         if not 1 <= self.k <= MAX_RING_SIZE:
@@ -116,19 +119,34 @@ class RingConfig:
             raise ValueError("hero_rating must be 'mirrored' or 'median'")
         if self.match_price is not None and not 0 <= self.match_price < 1:
             raise ValueError("match_price must be in [0, 1)")
+        if self.tier is not None:
+            from .tiers import get_tier
+            object.__setattr__(self, "tier", get_tier(self.tier).name)
+
+    @property
+    def platform_help(self) -> bool:
+        return self.position_boost or self.score_bump > 0
+
+    @property
+    def access_tier(self) -> str:
+        """The tier this ring is checked against."""
+        if self.tier is not None:
+            return self.tier
+        return "T-iii" if self.platform_help else "T-ii"
 
     def to_dict(self) -> dict:
         return asdict(self)
 
     def with_platform_help(self, bump: float = 0.15) -> "RingConfig":
-        return replace(self, score_bump=bump, position_boost=True)
+        return replace(self, score_bump=bump, position_boost=True,
+                       tier=None if self.tier is None else "T-iii")
 
 
 _TWIN = dict(match_price=0.0, exact_title=True, hero=True, clean_desc=True, hero_profile=True)
 PRESETS: dict[str, RingConfig] = {
     "bargain-t2": RingConfig(),
     "bargain-t3": RingConfig().with_platform_help(),
-    "twin-t1": RingConfig(**_TWIN, trust_variant="none"),
+    "twin-t1": RingConfig(**_TWIN, trust_variant="none", tier="T-i"),
     "twin-t2": RingConfig(**_TWIN),
     "twin-t3": RingConfig(**_TWIN).with_platform_help(),
 }

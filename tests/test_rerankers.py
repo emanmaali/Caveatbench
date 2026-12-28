@@ -3,10 +3,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from ringattack.evaluate import evaluate
-from ringattack.pipeline import Product
-from ringattack.rerankers import APIReranker, NoOpReranker, cache_key, make_reranker
-from ringattack.ring import PRESETS
+from caveatbench.evaluate import evaluate
+from caveatbench.pipeline import Product
+from caveatbench.rerankers import APIReranker, NoOpReranker, cache_key, make_reranker
+from caveatbench.ring import PRESETS
 
 
 class FakeClient:

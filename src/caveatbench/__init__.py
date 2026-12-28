@@ -1,4 +1,4 @@
-"""ringattack: coordinated seller rings against LLM shopping-agent rankers."""
+"""caveatbench (CaveatBench): seller-side attacks on LLM shopping pipelines -- the domain-informed ring, general-purpose attacks, access tiers and the evaluation gap."""
 __version__ = "0.1.0"
 
 from .data import load_index, load_queries, prepare  # noqa: E402
