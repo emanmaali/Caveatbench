@@ -195,17 +195,6 @@ scripts/         reproduce_paper.sh
 tests/           pytest suite
 ```
 
-## Citation
-
-```bibtex
-@misc{ringattack2026,
-  title  = {TODO: paper title},
-  author = {TODO},
-  year   = {2026},
-  note   = {Code: https://github.com/emanmaali/shopping-ring-attack}
-}
-```
-
 ## License
 
 MIT, see [LICENSE](LICENSE). Product catalogs you use with this tool remain
